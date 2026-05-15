@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilgrimage — A Film. A Seed. A Living Prayer.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Noto+Sans:wght@400;500;700&display=swap');
+
+  :root {
+    --font-display: 'Noto Serif', Georgia, serif;
+    --font-body: 'Noto Serif', Georgia, serif;
+    --font-label: 'Noto Sans', -apple-system, sans-serif;
+
+    --bg: #1E1E1E;
+    --bg-alt: #181818;
+    --bg-card: #252525;
+    --bg-darker: #151515;
+    --fg: #F5F3EC;
+    --fg-soft: #C9C5B8;
+    --fg-muted: #8A867C;
+    --gold: #FACC61;
+    --gold-soft: rgba(250, 204, 97, 0.4);
+    --gold-line: rgba(250, 204, 97, 0.25);
+    --green: #6DC98A;
+    --green-line: rgba(109, 201, 138, 0.28);
+    --terracotta: #E07A5F;
+    --border: rgba(255, 255, 255, 0.08);
+    --radius: 4px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 64px 96px 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.5s cubic-bezier(0, 0, 0.2, 1),
+                transform 0.5s cubic-bezier(0, 0, 0.2, 1);
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  /* Typography — modular scale ×1.333 (Perfect Fourth), anchor 16px
+     xs 12 · sm 14 · base 16 · md 21 · lg 28 · xl 38 · 2xl 50 · 3xl 67 · 4xl+ display */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    color: var(--fg);
+  }
+  h1 { font-size: clamp(40px, 5vw, 72px); }
+  h2 { font-size: clamp(30px, 3.6vw, 52px); }
+  h3 { font-size: clamp(20px, 2.4vw, 28px); font-weight: 600; letter-spacing: 0em; }
+  p, li {
+    font-size: clamp(16px, 1.4vw, 20px);
+    line-height: 1.75;
+    font-weight: 300;
+    color: var(--fg-soft);
+  }
+  em, .italic { font-style: italic; font-weight: 400; color: var(--fg); }
+  .label {
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 18px;
+  }
+  .accent-bar {
+    border-left: 2px solid var(--gold-line);
+    padding-left: 28px;
+  }
+  .gold { color: var(--gold); }
+  .cream { color: var(--fg); }
+  .quote-large {
+    position: relative;
+    padding-left: 56px;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(28px, 3.5vw, 44px);
+    line-height: 1.4;
+    color: var(--fg);
+    max-width: 1100px;
+  }
+  .quote-large::before {
+    content: '\201C';
+    position: absolute;
+    left: 0;
+    top: -18px;
+    font-size: 96px;
+    line-height: 1;
+    color: var(--gold-soft);
+    font-family: var(--font-display);
+    font-style: normal;
+  }
+  .quote-attrib {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--fg-muted);
+    font-family: var(--font-label);
+    font-style: normal;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* Layouts */
+  .center { text-align: center; align-items: center; }
+  .center > *:not(.hero-bg):not(.hero-vignette) { max-width: 1100px; margin-left: auto; margin-right: auto; }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 48px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 28px 30px;
+  }
+  .card h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--gold);
+    font-family: var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .card ul { list-style: none; }
+  .card li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .card li:last-child { border-bottom: 0; }
+
+  .number-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    gap: 40px;
+    margin: 48px 0 40px;
+    flex-wrap: wrap;
+  }
+  .number {
+    text-align: center;
+    flex: 1;
+    min-width: 200px;
+  }
+  .number .digit {
+    font-family: var(--font-display);
+    font-size: clamp(80px, 12vw, 160px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--gold);
+    letter-spacing: -0.01em;
+  }
+  .number .unit {
+    margin-top: 12px;
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  /* Image treatments */
+  .img-frame {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+  }
+  .img-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(0.15) contrast(1.02);
+  }
+  .img-frame.tall { aspect-ratio: 3/4; }
+  .img-frame.square { aspect-ratio: 1/1; }
+  .img-frame.wide { aspect-ratio: 16/9; }
+
+  .hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    filter: brightness(0.4) sepia(0.2);
+  }
+  .hero-content {
+    position: relative;
+    z-index: 1;
+  }
+  .hero-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(circle at center,
+      rgba(0,0,0,0) 0%,
+      rgba(0,0,0,0.45) 60%,
+      rgba(0,0,0,0.75) 100%);
+  }
+
+  /* Team grid */
+  .team {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 20px;
+    margin-top: 40px;
+  }
+  .team-member { text-align: center; }
+  .team-portrait {
+    width: 100%;
+    aspect-ratio: 1/1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--bg-card);
+    border: 2px solid var(--gold-line);
+    margin-bottom: 14px;
+  }
+  .team-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(0.2) contrast(1.05);
+  }
+  .team-name {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fg);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .team-role {
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--fg-muted);
+    letter-spacing: 0.05em;
+    line-height: 1.5;
+  }
+
+  /* Ask table */
+  .ask-table {
+    width: 100%;
+    max-width: 800px;
+    margin: 32px auto 0;
+    border-collapse: collapse;
+    font-family: var(--font-label);
+  }
+  .ask-table td {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 16px;
+  }
+  .ask-table td:last-child {
+    text-align: right;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .ask-table tr.total td {
+    border-top: 1px solid var(--gold-line);
+    border-bottom: 2px solid var(--gold-line);
+    padding-top: 18px;
+    padding-bottom: 18px;
+    font-weight: 700;
+    color: var(--fg);
+    font-size: 18px;
+  }
+  .ask-table tr.total td:last-child {
+    color: var(--gold);
+    font-size: 22px;
+  }
+  .ask-note {
+    margin-top: 20px;
+    text-align: center;
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+
+  /* Tier tiles */
+  .tier {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tier .tier-name {
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .tier .tier-amount {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--fg);
+    letter-spacing: 0em;
+  }
+  .tier p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--fg-soft);
+  }
+
+  /* Cover */
+  .cover-title {
+    font-size: clamp(61px, 8.55vw, 125px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.0;
+    color: var(--fg);
+    margin-bottom: 24px;
+  }
+  .cover-sub {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(22px, 2.2vw, 36px);
+    letter-spacing: 0.01em;
+    color: var(--gold);
+    margin-bottom: 64px;
+  }
+  .cover-meta {
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    line-height: 2;
+  }
+
+  /* Big call slide */
+  .big-call {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0em;
+    line-height: 1.05;
+    font-size: clamp(56px, 7vw, 104px);
+    color: var(--fg);
+    text-align: center;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .big-call .accent { color: var(--gold); }
+  .big-call-sub {
+    margin-top: 36px;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    font-size: clamp(16px, 1.3vw, 20px);
+    line-height: 1.75;
+    color: var(--fg-soft);
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--terracotta));
+    transition: width 0.5s cubic-bezier(0,0,0.2,1);
+    z-index: 100;
+    box-shadow: 0 0 12px var(--gold-soft);
+  }
+  .slide-counter {
+    position: fixed;
+    bottom: 18px;
+    right: 28px;
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--fg-muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    z-index: 100;
+  }
+  .slide-counter .current { color: var(--gold); }
+  .nav-hint {
+    position: fixed;
+    bottom: 18px;
+    left: 28px;
+    font-family: var(--font-label);
+    font-size: 10px;
+    color: var(--fg-muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    z-index: 100;
+  }
+
+  /* Brand mark in corner */
+  .brand-corner {
+    position: fixed;
+    top: 28px;
+    left: 28px;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    z-index: 50;
+  }
+  .brand-corner .dot {
+    color: var(--gold);
+    margin: 0 8px;
+  }
+
+  /* Planetary crisis — slide 4 */
+  .crisis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 40px;
+  }
+  .crisis-stat {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .crisis-num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(26px, 2.8vw, 40px);
+    line-height: 1;
+    color: var(--gold);
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .crisis-num sup {
+    font-size: 0.45em;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    vertical-align: super;
+    color: var(--fg-muted);
+  }
+  .crisis-label {
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    line-height: 1.4;
+  }
+  .earth-globe {
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 100px rgba(80, 120, 255, 0.18),
+                0 40px 100px rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(100, 140, 255, 0.12);
+    flex-shrink: 0;
+  }
+  .earth-globe img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Pilgrim pills — slide 2 */
+  .pilgrim-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 16px;
+    margin-top: 40px;
+  }
+  .pilgrim-pill {
+    font-family: var(--font-label);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #b5b0a7;
+    padding: 8px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 1px;
+    transition: color 0.4s ease, border-color 0.4s ease;
+    cursor: default;
+  }
+  .pilgrim-pill:hover {
+    color: var(--gold);
+    border-color: rgba(250, 204, 97, 0.38);
+  }
+
+  /* Entrance animations */
+  @keyframes slideEnter {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .slide-enter {
+    animation: slideEnter 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Responsive guard */
+  @media (max-width: 900px) {
+    .slide { padding: 40px 32px 64px; }
+    .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    .team { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .grid-3, .grid-4, .grid-2 { grid-template-columns: 1fr; }
+    .team { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+  <div class="brand-corner">PILGRIMAGE <span class="dot">·</span> BALI <span class="dot">·</span> MAY 2026</div>
+  <div class="deck" id="deck">
+
+    <!-- Slide 1: Cover -->
+    <section class="slide center" data-slide="1">
+      <div class="hero-bg" style="background-image: url('../../assets/guru-ji-8k-wide.jpg')"></div>
+      <div class="hero-vignette"></div>
+      <div class="hero-content">
+        <h1 class="cover-title slide-enter" style="animation-delay:380ms">PILGRIMAGE</h1>
+        <div class="cover-sub slide-enter" style="animation-delay:500ms">Maha Kumbh Mela, India</div>
+        <div class="cover-meta slide-enter" style="animation-delay:600ms">
+          Bali · May 2026
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Opening question -->
+    <section class="slide center" data-slide="2">
+      <div class="hero-bg" style="background-image: url('deck-assets/ganga-aarti.jpeg')"></div>
+      <div class="hero-vignette"></div>
+      <div class="hero-content" style="max-width:1100px">
+        <div class="label slide-enter" style="text-align:center; animation-delay:300ms">OPENING</div>
+        <div class="quote-large slide-enter" style="margin: 0 auto; animation-delay:380ms">
+          What is the one thing that could bring people like us — so different, from so far — together?
+        </div>
+        <div class="quote-attrib slide-enter" style="text-align:center; animation-delay:500ms">— GABI · PILGRIM · BALI · MAY 2026</div>
+        <div class="pilgrim-pills slide-enter" style="animation-delay:600ms">
+          <span class="pilgrim-pill">Huni Kuin Shaman</span>
+          <span class="pilgrim-pill">Indian Guru</span>
+          <span class="pilgrim-pill">Ex-IDF General</span>
+          <span class="pilgrim-pill">Sufi Sound Healer</span>
+          <span class="pilgrim-pill">Crypto Entrepreneur</span>
+          <span class="pilgrim-pill">Italian Filmmaker</span>
+          <span class="pilgrim-pill">Swiss Skateboarder</span>
+          <span class="pilgrim-pill">Austrian Student</span>
+          <span class="pilgrim-pill">Thai Healer</span>
+          <span class="pilgrim-pill">Hong Kong Banker</span>
+          <span class="pilgrim-pill">Dutch Sociologist</span>
+          <span class="pilgrim-pill">Viennese Mystic</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: A pilgrimage -->
+    <section class="slide" data-slide="3">
+      <div class="hero-bg" style="background-image: url('deck-assets/kumbh-night-drone.jpg'); filter: brightness(0.28) sepia(0.15)"></div>
+      <div class="hero-vignette"></div>
+      <div class="hero-content">
+        <div class="label slide-enter" style="animation-delay:300ms">A PILGRIMAGE</div>
+        <h2 class="slide-enter" style="animation-delay:380ms">From across five continents<br>to the largest gathering in history.</h2>
+        <div class="number-row slide-enter" style="animation-delay:400ms">
+          <div class="number">
+            <div class="digit" data-target="14">0</div>
+            <div class="unit">Days</div>
+          </div>
+          <div class="number">
+            <div class="digit" data-target="854">0</div>
+            <div class="unit">Kilometres</div>
+          </div>
+          <div class="number">
+            <div class="digit" data-target="27">0</div>
+            <div class="unit">Pilgrims · 15 Countries</div>
+          </div>
+        </div>
+        <p class="accent-bar slide-enter" style="max-width: 900px; animation-delay:500ms">
+          In February 2025, twenty-seven pilgrims journeyed through India together — guided by <em>Guru Swami Nardanand</em> — to the Mahakumbh Mela, the largest gathering in the history of our species.
+        </p>
+      </div>
+    </section>
+
+    <!-- Slide 4: Why we walked / Planetary Crisis -->
+    <section class="slide" data-slide="4">
+      <canvas id="starfield4" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;display:block;"></canvas>
+      <div class="hero-vignette"></div>
+      <div class="label slide-enter" style="animation-delay:200ms">WHY WE WALKED</div>
+      <h2 class="slide-enter" style="font-size: clamp(28px, 3.2vw, 46px); margin-bottom: 36px; max-width: 860px; animation-delay:280ms">
+        Our time as a species is running out.
+      </h2>
+      <div class="slide-enter" style="display: grid; grid-template-columns: 1fr 320px; gap: 56px; align-items: center; animation-delay:400ms">
+        <div>
+          <div class="crisis-grid">
+            <div class="crisis-stat">
+              <div class="crisis-num">69%</div>
+              <div class="crisis-label">biodiversity loss in 40 years</div>
+            </div>
+            <div class="crisis-stat">
+              <div class="crisis-num">50%</div>
+              <div class="crisis-label">of land surface depleted</div>
+            </div>
+            <div class="crisis-stat">
+              <div class="crisis-num">25%</div>
+              <div class="crisis-label">of humans have no access to safe drinking water</div>
+            </div>
+            <div class="crisis-stat">
+              <div class="crisis-num">90%</div>
+              <div class="crisis-label">of marine fish stocks fully exploited</div>
+            </div>
+            <div class="crisis-stat">
+              <div class="crisis-num">419<sup>ppm</sup></div>
+              <div class="crisis-label">CO₂ equivalent in atmosphere</div>
+            </div>
+            <div class="crisis-stat">
+              <div class="crisis-num">362<sup>Mt</sup></div>
+              <div class="crisis-label">tons of plastic in the oceans</div>
+            </div>
+          </div>
+          <p class="accent-bar" style="margin-top: 32px; max-width: 640px;">
+            We walked not to find an answer, but to be <em>inside the question</em>.
+          </p>
+        </div>
+        <div class="earth-globe">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg" alt="Earth from space — NASA Blue Marble">
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Guru Ji at the heart -->
+    <section class="slide" data-slide="5">
+      <div class="grid-2 slide-enter" style="animation-delay:200ms">
+        <div class="img-frame tall" style="max-height: calc(100vh - 200px)">
+          <img src="deck-assets/guru-ji-palms.jpg" alt="Guru Swami Nardanand">
+        </div>
+        <div>
+          <div class="label">AT THE HEART</div>
+          <h2 style="margin-bottom: 36px;">Guru Ji.</h2>
+          <div class="quote-large" style="font-size: clamp(24px, 2.6vw, 36px); padding-left: 44px;">
+            We need to remember why we are here.
+          </div>
+          <div class="quote-attrib">— SWAMI NARDANAND</div>
+          <p style="margin-top: 36px; max-width: 480px;">
+            Guru Ji's teachings on love thread through the entire film — not as commentary, but as the river the whole journey flows toward.
+          </p>
+          <p style="margin-top: 36px; max-width: 480px;">
+            The journey starts in Guruji's ashram in Ujjain and follows him to his hometown, where we get to see his family, his community, his village, and a chance encounter with one of India's most mythical creatures.
+        </p>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Where the film is now -->
+    <section class="slide" data-slide="6">
+      <div class="hero-bg" style="background-image: url('deck-assets/siri-gabi.jpeg'); filter: brightness(0.28) sepia(0.1)"></div>
+      <div class="hero-vignette"></div>
+      <div style="position:relative;z-index:1;width:100%">
+      <div class="label slide-enter" style="animation-delay:200ms">WHERE WE ARE</div>
+      <h2 class="slide-enter" style="animation-delay:280ms">Final stages of post-production.</h2>
+      <div class="grid-3 slide-enter" style="animation-delay:400ms">
+        <div class="card">
+          <h3>Filmed</h3>
+          <ul>
+            <li>14 days in India</li>
+            <li>Guru Ji's teachings</li>
+            <li>Fire rituals · Mahakumbh</li>
+            <li>27 pilgrims · 5 continents</li>
+            <li>6K + 16mm analog</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>In the edit</h3>
+          <ul>
+            <li>1-hour rough cut complete</li>
+            <li>3 weeks editing with Fede</li>
+            <li>Additional IVs in Varese</li>
+            <li>Editorial thesis crystallising</li>
+            <li>Massi directing in Italy</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Still to come</h3>
+          <ul>
+            <li>Final edit week</li>
+            <li>Color &amp; sound finish</li>
+            <li>Original score</li>
+            <li>Master interviews</li>
+            <li>Festival &amp; community release</li>
+          </ul>
+        </div>
+      </div>
+      <p class="slide-enter" style="margin-top: 32px; color: var(--gold); font-style: italic; font-size: 18px; text-align: center; animation-delay:480ms">
+        We are asking for the final stretch.
+      </p>
+      </div>
+    </section>
+
+    <!-- Slide 7: The thesis -->
+    <section class="slide center" data-slide="7">
+      <div class="hero-bg" style="opacity:0.25; background-image: url('deck-assets/guru-ji-eyes.jpg')"></div>
+      <div class="hero-vignette"></div>
+      <div class="hero-content">
+        <div class="label slide-enter" style="text-align:center; animation-delay:300ms">THE THESIS</div>
+        <div class="big-call slide-enter" style="animation-delay:380ms">
+          Not a feeling.<br>A force.<br>
+          <span class="accent">Love.</span>
+        </div>
+        <p class="big-call-sub slide-enter" style="animation-delay:500ms">
+          Not romance. Not sentiment — the force that crosses tradition, nationality, and background. The thing twenty-seven of us walked 854 kilometres to remember.
+        </p>
+      </div>
+    </section>
+
+    <!-- Slide 8: The film is the seed -->
+    <section class="slide" data-slide="8">
+      <div class="grid-2 slide-enter" style="animation-delay:200ms">
+        <div>
+          <div class="label">THE ECOSYSTEM</div>
+          <h2>The film is not the end.<br><em class="gold">It is the seed.</em></h2>
+          <p style="margin-top: 32px;">
+            Pilgrimage is built to seed a living, regenerative ecosystem: universities as activation hubs, indigenous communities as co-creators, and a global community held by an ongoing practice of presence.
+          </p>
+          <p style="margin-top: 20px;">
+            The film is the doorway. <em class="cream">What walks through it is the work.</em>
+          </p>
+          <div class="label" style="margin-top: 36px; color: var(--fg-muted)">DHARMA-ALIGNED · INDIGENOUS-INSPIRED · ECOSYSTEM-FIRST</div>
+        </div>
+        <div class="img-frame tall">
+          <img src="deck-assets/pouring-ganga.jpeg" alt="Pouring Ganga water onto the earth">
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: SAND reference -->
+    <section class="slide" data-slide="9">
+      <div class="label slide-enter" style="animation-delay:200ms">WHAT THIS CAN BECOME</div>
+      <h2 class="slide-enter" style="max-width: 1000px; animation-delay:280ms">Films that seed movements.<br>Movements that fund films.</h2>
+      <div class="accent-bar slide-enter" style="margin-top: 40px; max-width: 900px; animation-delay:400ms">
+        <p>
+          An Italian filmmaker and his partner built a platform called <em class="cream">SAND — Science and Non-Duality</em>. From their own community, they finance their own documentaries, host their own events, distribute on their own terms, and never need to ask permission from a studio or a streamer.
+        </p>
+        <p style="margin-top: 18px;">
+          Pilgrimage is building the same thing — a living media home for the world's wisdom keepers. Long-form depth that seeds short-form reach. <em class="gold">Ancient wisdom. Modern platform. Self-sustaining.</em>
+        </p>
+      </div>
+    </section>
+
+    <!-- Slide 10: The team -->
+    <section class="slide" data-slide="10">
+      <div class="label slide-enter" style="animation-delay:200ms">THE TEAM</div>
+      <h2 class="slide-enter" style="animation-delay:280ms">Walking together.</h2>
+      <div class="team slide-enter" style="animation-delay:400ms">
+        <div class="team-member">
+          <div class="team-portrait"><img src="deck-assets/guru-ji-eyes.jpg" alt="Guru Ji"></div>
+          <div class="team-name">Guru Swami Nardanand</div>
+          <div class="team-role">Spiritual Director</div>
+        </div>
+        <div class="team-member">
+          <div class="team-portrait"><img src="deck-assets/massi-camera.jpg" alt="Massimiliano Bulgheroni"></div>
+          <div class="team-name">Massimiliano Bulgheroni</div>
+          <div class="team-role">Filmmaker · Director</div>
+        </div>
+        <div class="team-member">
+          <div class="team-portrait"><img src="deck-assets/john-ellison.jpg" alt="John Ellison"></div>
+          <div class="team-name">John Ellison</div>
+          <div class="team-role">Executive Producer</div>
+        </div>
+        <div class="team-member">
+          <div class="team-portrait"><img src="deck-assets/swami-ogi.jpg" alt="Swami Ogi"></div>
+          <div class="team-name">Swami Ogananda</div>
+          <div class="team-role">Wisdom Keeper</div>
+        </div>
+        <div class="team-member">
+          <div class="team-portrait"><img src="deck-assets/siri-gabi.jpeg" alt="Siriani &amp; Gabi"></div>
+          <div class="team-name">Siriani Txana &amp; Gabi</div>
+          <div class="team-role">Pilgrims · Co-creators</div>
+        </div>
+        <div class="team-member">
+          <div class="team-portrait"><img src="deck-assets/fatma.jpg" alt="Fatma Ghedira"></div>
+          <div class="team-name">Fatma Ghedira</div>
+          <div class="team-role">Community &amp; Pilgrim</div>
+        </div>
+      </div>
+      <p class="slide-enter" style="margin-top: 40px; text-align: center; color: var(--fg-muted); font-size: 15px; font-style: italic; animation-delay:480ms">
+        With Federico (edit) · Stefano (Director of Photography) · and twenty-seven pilgrims from fifteen countries.
+      </p>
+    </section>
+
+    <!-- Slide 11: Financial picture — raised & invested / the ask -->
+    <section class="slide" data-slide="11">
+      <div class="label slide-enter" style="animation-delay:200ms">THE NUMBERS</div>
+      <div class="slide-enter" style="display:grid; grid-template-columns:1fr 1fr; gap:0; margin-top:28px; animation-delay:320ms">
+
+        <!-- Left: Raised & Invested -->
+        <div style="padding-right:48px;">
+          <div style="font-family:var(--font-label); font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--green); margin-bottom:18px;">✓ RAISED TO DATE</div>
+          <table style="width:100%; border-collapse:collapse; font-family:var(--font-label); margin-bottom:24px;">
+            <tr>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; color:var(--fg-soft);">John Ellison <span style="color:var(--fg-muted);">(private donation)</span></td>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:600; color:var(--fg); font-size:14px;">$40,570</td>
+            </tr>
+            <tr>
+              <td style="padding:9px 0; border-bottom:1px solid var(--gold-line); font-size:13px; color:var(--fg-soft);">Swami Ogi <span style="color:var(--fg-muted);">Foundation</span></td>
+              <td style="padding:9px 0; border-bottom:1px solid var(--gold-line); text-align:right; font-family:var(--font-display); font-weight:600; color:var(--fg); font-size:14px;">$5,000</td>
+            </tr>
+            <tr>
+              <td style="padding:12px 0 8px; font-size:14px; font-weight:700; color:var(--green);">✓ Total raised</td>
+              <td style="padding:12px 0 8px; text-align:right; font-family:var(--font-display); font-weight:700; color:var(--green); font-size:22px;">$45,570</td>
+            </tr>
+          </table>
+
+          <div style="border-top:1px solid var(--border); margin-bottom:18px;"></div>
+          <div style="font-family:var(--font-label); font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:14px;">WHERE IT WENT</div>
+          <table style="width:100%; border-collapse:collapse; font-family:var(--font-label);">
+            <tr>
+              <td style="padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; color:var(--fg-soft);">Crew &amp; talent</td>
+              <td style="padding:8px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg); font-size:13px;">$18,000</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; color:var(--fg-soft);">Travel, flights &amp; visas</td>
+              <td style="padding:8px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg); font-size:13px;">$10,000</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; color:var(--fg-soft);">Equipment, kit &amp; materials</td>
+              <td style="padding:8px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg); font-size:13px;">$4,570</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; color:var(--fg-soft);">Insurance, permits &amp; logistics</td>
+              <td style="padding:8px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg); font-size:13px;">$5,000</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 0; border-bottom:1px solid var(--gold-line); font-size:13px; color:var(--fg-soft);">Editing — rough cut with Fede</td>
+              <td style="padding:8px 0; border-bottom:1px solid var(--gold-line); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg); font-size:13px;">$8,000</td>
+            </tr>
+            <tr>
+              <td style="padding:12px 0 0; font-size:14px; font-weight:700; color:var(--green);">✓ Total invested</td>
+              <td style="padding:12px 0 0; text-align:right; font-family:var(--font-display); font-weight:700; color:var(--green); font-size:18px;">$45,570</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Right: The Ask -->
+        <div style="border-left:1px solid var(--gold-line); padding-left:48px;">
+          <div style="font-family:var(--font-label); font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:18px;">THE ASK — TO FINISH THE FILM</div>
+          <table style="width:100%; border-collapse:collapse; font-family:var(--font-label); margin-bottom:20px;">
+            <tr>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; color:var(--fg-soft);">Final edit week (Fede)</td>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:600; color:var(--fg); font-size:14px;">$3,000</td>
+            </tr>
+            <tr>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; color:var(--fg-soft);">Colour &amp; sound finish</td>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:600; color:var(--fg); font-size:14px;">$1,000</td>
+            </tr>
+            <tr>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; color:var(--fg-soft);">Additional interview filming</td>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:600; color:var(--fg); font-size:14px;">$2,000</td>
+            </tr>
+            <tr>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; color:var(--fg-soft);">Direction &amp; production (Massi)</td>
+              <td style="padding:9px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:600; color:var(--fg); font-size:14px;">$5,000</td>
+            </tr>
+            <tr>
+              <td style="padding:9px 0; border-bottom:1px solid var(--gold-line); font-size:13px; color:var(--fg-soft);">Original score</td>
+              <td style="padding:9px 0; border-bottom:1px solid var(--gold-line); text-align:right; font-family:var(--font-display); font-weight:600; color:var(--fg); font-size:14px;">$5,000</td>
+            </tr>
+            <tr>
+              <td style="padding:16px 0 12px; font-size:17px; font-weight:700; color:var(--gold); letter-spacing:-0.01em;">To finish the film</td>
+              <td style="padding:16px 0 12px; text-align:right; font-family:var(--font-display); font-weight:700; color:var(--gold); font-size:28px; letter-spacing:-0.02em;">$16,000</td>
+            </tr>
+          </table>
+
+          <div style="border-top:1px solid var(--border); margin-bottom:14px;"></div>
+          <div style="font-family:var(--font-label); font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:12px;">STRETCH — AMBITIOUS FINISH</div>
+          <table style="width:100%; border-collapse:collapse; font-family:var(--font-label);">
+            <tr>
+              <td style="padding:7px 0; border-bottom:1px solid var(--border); font-size:12px; color:var(--fg-muted);">+ Return shoot in India</td>
+              <td style="padding:7px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg-soft); font-size:12px;">$7,000</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 0; border-bottom:1px solid var(--border); font-size:12px; color:var(--fg-muted);">+ Second camera &amp; stills</td>
+              <td style="padding:7px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg-soft); font-size:12px;">$4,000</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 0; border-bottom:1px solid var(--border); font-size:12px; color:var(--fg-muted);">+ Motion graphics &amp; VFX</td>
+              <td style="padding:7px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg-soft); font-size:12px;">$4,000</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 0; border-bottom:1px solid var(--border); font-size:12px; color:var(--fg-muted);">+ Festival &amp; distribution</td>
+              <td style="padding:7px 0; border-bottom:1px solid var(--border); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg-soft); font-size:12px;">$2,000</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 0; border-bottom:1px solid var(--gold-line); font-size:12px; color:var(--fg-muted);">+ Marketing &amp; launch</td>
+              <td style="padding:7px 0; border-bottom:1px solid var(--gold-line); text-align:right; font-family:var(--font-display); font-weight:500; color:var(--fg-soft); font-size:12px;">$2,000</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 0 0; font-size:13px; font-weight:600; color:var(--fg-muted);">Ambitious finish</td>
+              <td style="padding:10px 0 0; text-align:right; font-family:var(--font-display); font-weight:600; color:var(--fg-muted); font-size:15px;">$35,000</td>
+            </tr>
+          </table>
+        </div>
+
+      </div>
+      <div class="ask-note" style="margin-top:18px;">Fiscally sponsored in the United States by The Fountain · DAF recommendations welcome</div>
+    </section>
+
+    <!-- Slide 12: Ways to walk with us -->
+    <section class="slide" data-slide="12">
+      <div class="label slide-enter" style="animation-delay:200ms">WAYS IN</div>
+      <h2 class="slide-enter" style="animation-delay:280ms; margin-bottom:0;">Walk with us.</h2>
+
+      <!-- Row 1: three tiers -->
+      <div class="slide-enter" style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:24px; animation-delay:380ms">
+        <div class="tier" style="padding:22px 20px 24px;">
+          <div class="tier-name">Patron</div>
+          <div class="tier-amount" style="font-size:22px;">$1–5K</div>
+          <p style="font-size:13px; margin-top:4px;">Named in the film credits. Invited to the digital première. Production dispatches + rough cut access before public release.</p>
+        </div>
+        <div class="tier" style="padding:22px 20px 24px;">
+          <div class="tier-name">Sponsor</div>
+          <div class="tier-amount" style="font-size:22px;">$5–15K</div>
+          <p style="font-size:13px; margin-top:4px;">"Sacred Waters Sponsor" sequence credit. All Patron perks. Private filmmaker call with the team.</p>
+        </div>
+        <div class="tier" style="padding:22px 20px 24px; border-color:rgba(224,122,95,0.35); background:linear-gradient(180deg,rgba(224,122,95,0.07),transparent);">
+          <div class="tier-name" style="color:var(--terracotta);">Co-Producer</div>
+          <div class="tier-amount" style="font-size:22px;">$15–25K</div>
+          <p style="font-size:13px; margin-top:4px;">Dedicated Co-Producer credit. All Sponsor perks. Private screening with the filmmaking team.</p>
+        </div>
+      </div>
+
+      <!-- Row 2: EP (prominent) + DAF -->
+      <div class="slide-enter" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; animation-delay:460ms">
+        <div class="tier" style="padding:22px 24px 24px; border-color:var(--gold-line); background:linear-gradient(180deg,rgba(250,204,97,0.10),rgba(250,204,97,0.03));">
+          <div class="tier-name">Executive Producer</div>
+          <div class="tier-amount" style="font-size:26px;">$25K+</div>
+          <p style="font-size:13px; margin-top:6px; line-height:1.65;">EP credit on Episode 1 and the series. First right of refusal on future episodes. Priority invitation to walk the Amazon pilgrimage as co-creator of Episode 2 — <em style="color:var(--gold);">not as an observer, but as a pilgrim.</em> The community has extended the invitation. We are stewarding access.</p>
+        </div>
+        <div class="tier" style="padding:22px 24px 24px;">
+          <div class="tier-name">DAF Recommendation</div>
+          <div class="tier-amount" style="font-size:26px;">Any amount</div>
+          <p style="font-size:13px; margin-top:6px; line-height:1.65;">Recommend a grant from your Donor-Advised Fund — we're fiscally sponsored in the US by <em class="cream">The Fountain</em>. All gifts are tax-deductible. You receive the same perks as the equivalent gift tier.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 13: The series — 10 episodes -->
+    <section class="slide" data-slide="14">
+      <div class="hero-bg" style="background-image: url('deck-assets/kumbh-at-night.jpeg'); filter: brightness(0.18) sepia(0.15)"></div>
+      <div style="position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start;">
+
+        <!-- Left: vision + numbers -->
+        <div>
+          <div class="label slide-enter" style="animation-delay:200ms">THE SERIES</div>
+          <h2 class="slide-enter" style="font-size: clamp(36px, 4vw, 58px); line-height:1.1; animation-delay:280ms">
+            Episode 1<br>of <span class="gold">10.</span>
+          </h2>
+          <p class="slide-enter" style="margin-top:28px; max-width:420px; animation-delay:360ms">
+            Ganga's Grace is the first chapter. Each episode follows a different pilgrimage — a different geography, a different wisdom tradition, the same question.
+          </p>
+          <div class="slide-enter" style="margin-top:40px; display:grid; grid-template-columns:1fr 1fr; gap:0; animation-delay:440ms">
+            <div style="padding:16px 20px 16px 0; border-top:1px solid var(--border); border-right:1px solid var(--border);">
+              <div style="font-family:var(--font-display); font-size:clamp(28px,3vw,42px); font-weight:700; color:var(--gold); line-height:1;">$1.9M</div>
+              <div style="font-family:var(--font-label); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--fg-muted); margin-top:6px;">Projected series income</div>
+            </div>
+            <div style="padding:16px 0 16px 20px; border-top:1px solid var(--border);">
+              <div style="font-family:var(--font-display); font-size:clamp(28px,3vw,42px); font-weight:700; color:var(--gold); line-height:1;">$538K</div>
+              <div style="font-family:var(--font-label); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--fg-muted); margin-top:6px;">Projected series surplus</div>
+            </div>
+            <div style="padding:16px 20px 16px 0; border-top:1px solid var(--border); border-right:1px solid var(--border);">
+              <div style="font-family:var(--font-display); font-size:clamp(28px,3vw,42px); font-weight:700; color:var(--gold); line-height:1;">45%</div>
+              <div style="font-family:var(--font-label); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--fg-muted); margin-top:6px;">Margin by episode 8</div>
+            </div>
+            <div style="padding:16px 0 16px 20px; border-top:1px solid var(--border);">
+              <div style="font-family:var(--font-display); font-size:clamp(28px,3vw,42px); font-weight:700; color:var(--gold); line-height:1;">E5</div>
+              <div style="font-family:var(--font-label); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--fg-muted); margin-top:6px;">Self-financing from</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: episode list -->
+        <div class="slide-enter" style="animation-delay:400ms;">
+          <div style="font-family:var(--font-label); font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--fg-muted); margin-bottom:16px;">THE EPISODES</div>
+          <div style="display:flex; flex-direction:column; gap:0;">
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0; border-bottom:1px solid var(--border);">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--gold); font-weight:700; min-width:24px;">E1</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg);">Ganga's Grace</span>
+              <span style="margin-left:auto; font-family:var(--font-label); font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold); border:1px solid var(--gold-line); padding:2px 8px; border-radius:2px;">Now</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0; border-bottom:1px solid var(--border);">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--fg-muted); font-weight:700; min-width:24px;">E2</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg-soft);">Amazon's Awakening</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0; border-bottom:1px solid var(--border);">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--fg-muted); font-weight:700; min-width:24px;">E3</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg-soft);">Heart of The World</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0; border-bottom:1px solid var(--border);">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--fg-muted); font-weight:700; min-width:24px;">E4</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg-soft);">Solar Serpent's Path</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0; border-bottom:1px solid var(--border);">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--fg-muted); font-weight:700; min-width:24px;">E5</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg-soft);">Vatican's Legacy</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0; border-bottom:1px solid var(--border);">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--fg-muted); font-weight:700; min-width:24px;">E6</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg-soft);">Sacred Crossroads</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0; border-bottom:1px solid var(--border);">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--fg-muted); font-weight:700; min-width:24px;">E7</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg-soft);">Island of Revelation</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0; border-bottom:1px solid var(--border);">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--fg-muted); font-weight:700; min-width:24px;">E8</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg-soft);">Pyramid of Peace</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0; border-bottom:1px solid var(--border);">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--fg-muted); font-weight:700; min-width:24px;">E9</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg-soft);">Desert Prophecy</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:16px; padding:11px 0;">
+              <span style="font-family:var(--font-label); font-size:10px; color:var(--fg-muted); font-weight:700; min-width:24px;">E10</span>
+              <span style="font-family:var(--font-display); font-size:15px; color:var(--fg-soft);">Great Gathering</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Slide 14: The invitation -->
+    <section class="slide center" data-slide="14">
+      <div class="hero-bg" style="background-image: url('deck-assets/closing-slide-kids-smiling.jpg'); filter: brightness(0.35) sepia(0.15)"></div>
+      <div class="hero-vignette"></div>
+      <div class="hero-content">
+        <div class="label slide-enter" style="text-align:center; animation-delay:300ms">THE INVITATION</div>
+        <div class="big-call slide-enter" style="font-size: clamp(44px, 5.5vw, 76px); animation-delay:380ms">
+          Some things can only be<br><span class="accent">made together.</span>
+        </div>
+        <p class="big-call-sub slide-enter" style="animation-delay:500ms">
+          The Mahakumbh was the first step. The Amazon, the Sierra Nevada, the Vatican, Giza — these are still ahead.
+        </p>
+        <p class="big-call-sub slide-enter" style="margin-top: 20px; animation-delay:560ms">
+          Finish this film. Seed what comes next. <em class="gold">Let Shakti do the rest.</em>
+        </p>
+      </div>
+    </section>
+
+    <!-- Slide 15: Contact -->
+    <section class="slide center" data-slide="15">
+      <div class="label slide-enter" style="text-align:center; animation-delay:200ms">CONTACT</div>
+      <h2 class="slide-enter" style="font-size: clamp(40px, 5.5vw, 72px); animation-delay:280ms">Let's chat!</h2>
+      <div class="slide-enter" style="margin-top: 40px; display:flex; align-items:center; justify-content:center; gap:64px; animation-delay:360ms">
+        <!-- Contact details -->
+        <div style="font-family: var(--font-label); letter-spacing: 0.05em; line-height: 2.6; text-align:left;">
+          <div style="width:88px; height:88px; border-radius:50%; overflow:hidden; border:2px solid var(--gold-line); margin-bottom:16px;">
+            <img src="deck-assets/john-ellison.jpg" alt="John Ellison"
+                 style="width:100%; height:100%; object-fit:cover; filter:sepia(0.15) contrast(1.05);">
+          </div>
+          <div style="font-size: 22px; color: var(--fg);"><strong>John Ellison</strong></div>
+          <div style="font-size: 18px; color: var(--gold);">john@john-ellison.com</div>
+          <div style="margin-top: 20px; font-size: 16px; color: var(--fg-soft);">
+            <strong style="color: var(--fg);">pilgrimage.love</strong>
+          </div>
+          <div style="margin-top: 10px;">
+            <a href="https://www.youtube.com/watch?v=SaXCou56Tyw" target="_blank"
+               style="font-size:14px; color:var(--gold); font-family:var(--font-label); letter-spacing:0.08em; text-decoration:none; border-bottom:1px solid var(--gold-line); padding-bottom:2px;">
+              youtube.com/watch?v=SaXCou56Tyw
+            </a>
+          </div>
+        </div>
+        <!-- WhatsApp QR -->
+        <div style="text-align:center;">
+          <div style="padding:14px; background:var(--bg-card); border:1px solid var(--gold-line); border-radius:var(--radius); display:inline-block;">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://wa.me/21629838340&bgcolor=252525&color=FACC61&margin=6"
+                 alt="WhatsApp QR — John Ellison"
+                 width="160" height="160"
+                 style="display:block; border-radius:2px;">
+          </div>
+          <div style="margin-top:10px; font-family:var(--font-label); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--fg-muted);">WhatsApp</div>
+          <div style="font-family:var(--font-label); font-size:12px; color:var(--gold); letter-spacing:0.05em;">+216 29 838 340</div>
+        </div>
+      </div>
+      <p style="margin-top: 48px; font-family: var(--font-label); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--fg-muted); max-width: 600px;">
+        Pilgrimage is fiscally sponsored in the United States by The Fountain.<br>All gifts are tax-deductible where applicable.
+      </p>
+    </section>
+
+  </div>
+
+  <div class="progress-bar" id="progress"></div>
+  <div class="slide-counter"><span class="current" id="counter-current">01</span> <span style="color: var(--border);">/</span> <span id="counter-total">14</span></div>
+  <div class="nav-hint">← → · SPACE · ↑ ↓</div>
+
+<script>
+(function() {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const progress = document.getElementById('progress');
+  const currentEl = document.getElementById('counter-current');
+  const totalEl = document.getElementById('counter-total');
+  totalEl.textContent = String(total).padStart(2, '0');
+
+  let current = 0;
+  function show(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= total) idx = total - 1;
+    if (idx === current) return;
+
+    slides[current].classList.add('exit');
+    slides[current].classList.remove('active');
+    setTimeout(() => slides[current].classList.remove('exit'), 500);
+
+    current = idx;
+    slides[current].classList.add('active');
+
+    progress.style.width = (((current + 1) / total) * 100) + '%';
+    currentEl.textContent = String(current + 1).padStart(2, '0');
+
+    if (history && history.replaceState) {
+      history.replaceState(null, '', '#' + (current + 1));
+    }
+  }
+
+  function next() { show(current + 1); }
+  function prev() { show(current - 1); }
+
+  document.addEventListener('keydown', function(e) {
+    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) {
+      e.preventDefault(); next();
+    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+      e.preventDefault(); prev();
+    } else if (e.key === 'Home') {
+      e.preventDefault(); show(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); show(total - 1);
+    } else if (e.key >= '1' && e.key <= '9') {
+      const n = parseInt(e.key, 10) - 1;
+      if (n < total) show(n);
+    }
+  });
+
+  // Touch support
+  let touchStartX = null;
+  document.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+  });
+  document.addEventListener('touchend', function(e) {
+    if (touchStartX === null) return;
+    const dx = (e.changedTouches[0].clientX - touchStartX);
+    if (Math.abs(dx) > 60) (dx < 0) ? next() : prev();
+    touchStartX = null;
+  });
+
+  // Click left/right thirds
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('a, button')) return;
+    const x = e.clientX / window.innerWidth;
+    if (x < 0.25) prev();
+    else if (x > 0.75) next();
+  });
+
+  // Count-up animation for slide 3 (index 2)
+  function runCountUp() {
+    var digits = slides[2].querySelectorAll('.digit[data-target]');
+    digits.forEach(function(el) {
+      if (el._counted) return;
+      el._counted = true;
+      var target = parseInt(el.getAttribute('data-target'), 10);
+      var duration = 1400;
+      var startTime = null;
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        var elapsed = timestamp - startTime;
+        var progress = Math.min(elapsed / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = target;
+        }
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  // Patch show() to trigger count-up when slide 3 (index 2) becomes active
+  var _origShow = show;
+  show = function(idx) {
+    _origShow(idx);
+    if (idx === 2) {
+      // Delay slightly so slide transition has started
+      setTimeout(runCountUp, 300);
+    }
+  };
+
+  // Init
+  const hash = parseInt((location.hash || '#1').slice(1), 10);
+  const startIdx = (!isNaN(hash) && hash >= 1 && hash <= total) ? hash - 1 : 0;
+  slides[0].classList.add('active');
+  current = 0;
+  progress.style.width = (1 / total * 100) + '%';
+  if (startIdx > 0) show(startIdx);
+  // If starting directly on slide 3, trigger count-up
+  if (startIdx === 2) setTimeout(runCountUp, 300);
+
+  // Starfield canvas — slide 4
+  (function() {
+    var canvas = document.getElementById('starfield4');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+
+    function draw() {
+      var w = canvas.width  = window.innerWidth;
+      var h = canvas.height = window.innerHeight;
+
+      ctx.fillStyle = '#080810';
+      ctx.fillRect(0, 0, w, h);
+
+      // Simple quiet starfield — small dots only, no glow
+      for (var i = 0; i < 180; i++) {
+        var x = Math.random() * w;
+        var y = Math.random() * h;
+        var r = Math.random() * 0.6 + 0.2;
+        var a = Math.random() * 0.45 + 0.2;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(240,238,228,' + a + ')';
+        ctx.fill();
+      }
+    }
+
+    draw();
+    window.addEventListener('resize', draw);
+  })();
+})();
+</script>
+</body>
+</html>
